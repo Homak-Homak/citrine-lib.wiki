@@ -1,6 +1,6 @@
 ## Overview
 
-Citrine currently provides one interface for status effects: `UnclearableStatusEffect`.
+Currently provides one interface for status effects: `UnclearableStatusEffect`.
 
 **Package:** `org.carpentry.citrine.api.effect`
 
