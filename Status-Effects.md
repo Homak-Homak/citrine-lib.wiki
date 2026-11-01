@@ -14,3 +14,4 @@ public class UnclearableEffect extends StatusEffect implements UnclearableStatus
     }
 }
 ```
+Creates an unclearable status effect.
