@@ -1,7 +1,5 @@
 # Item Utilities
 
-This page covers the various item interfaces and utilities provided by Citrine. These interfaces allow developers to extend item behavior without having to implement the underlying functionality themselves.
-
 All item interfaces are located in:
 
 `org.carpentry.citrine.api.item`
@@ -26,7 +24,7 @@ Citrine provides the following item interfaces:
 
 ## Getting Started
 
-To use an item interface, simply implement it in your custom item class.
+Implement the needed interface in your item class:
 
 ```java
 public class MyItem extends Item implements ShieldBreakerItem {
@@ -40,8 +38,6 @@ public class MyItem extends Item implements ShieldBreakerItem {
     }
 }
 ```
-
-An item can implement multiple interfaces simultaneously. Each interface provides its own functionality and can be combined with other item interfaces as needed.
 
 ---
 
