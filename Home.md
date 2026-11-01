@@ -24,6 +24,6 @@ repositories {
 
 dependencies {
 	// Add this.
-	modImplementation "maven.modrinth:citrine:${project.citrine_ver}"
+	modImplementation "maven.modrinth:citrine-lib:${project.citrine_ver}"
 }
 ```
