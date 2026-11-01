@@ -1,30 +1,33 @@
 # Item Utilities
 
+This page covers the various item interfaces and utilities provided by Citrine. These interfaces allow developers to extend item behavior without having to implement the underlying functionality themselves.
+
+All item interfaces are located in:
+
+`org.carpentry.citrine.api.item`
+
 ## Overview
 
-This page covers the various item utilities provided by **Citrine**.
+Citrine provides the following item interfaces:
 
-Citrine provides several interfaces that allow developers to extend item functionality without having to implement the underlying systems themselves.
-
-The available interfaces include:
-
-- Multi-model items
-- Item skins
-- Custom kill sources
-- On-crit effects
-- On-hit sounds
-- On-kill effects
-- User death events
-- Shield breaking
-- Sprinting-use support
-- Custom held poses
-- Custom name colors
+| Interface | Description |
+|---|---|
+| `ColoredStackItem` | Applies custom colors to item names. |
+| `CustomHeldPoseItem` | Defines custom arm poses while holding an item. |
+| `CustomKillSourceItem` | Provides a custom damage source for kills. |
+| `CustomHeldPoseItem` | Defines custom arm poses while holding an item. |
+| `ItemWithSkins` | Adds support for multiple item skins. |
+| `OnCritItem` | Executes code when the item scores a critical hit. |
+| `OnHitSoundItem` | Defines custom sounds played when hitting an entity. |
+| `OnKillItem` | Executes code when the item kills an entity. |
+| `OnUserDeathItem` | Executes code when the item's holder dies. |
+| `ShieldBreakerItem` | Defines how long shields are disabled. |
+| `UseWhileSprintingItem` | Allows an item to be used while sprinting. |
+| `VaryingModelItem` | Allows an item to use multiple models depending on its context. |
 
 ## Getting Started
 
-To use an item utility, simply implement the corresponding interface in your item class.
-
-For example:
+To use an item interface, simply implement it in your custom item class.
 
 ```java
 public class MyItem extends Item implements ShieldBreakerItem {
@@ -39,33 +42,29 @@ public class MyItem extends Item implements ShieldBreakerItem {
 }
 ```
 
-All interfaces documented on this page are located in:
-
-`org.carpentry.citrine.api.item`
+An item can implement multiple interfaces simultaneously. Each interface provides its own functionality and can be combined with other item interfaces as needed.
 
 ---
 
+# Item Interfaces
+
 ## ColoredStackItem
 
-Allows an item to have a dynamically colored display name.
+`ColoredStackItem` allows an item to have a custom name color.
+
+The interface provides a default implementation of `getColoredName()`, which generates the item's translated name and applies the color returned by `getColor()`.
 
 ### Methods
 
-#### `getColor(ItemStack stack)`
+**`getColor(ItemStack stack)`**
 
 Returns the `Color` used to color the item's name.
 
-| Parameter | Description |
-|---|---|
-| `stack` | The ItemStack being queried. |
+**`getColoredName(ItemStack stack)`**
 
-**Returns:** A `java.awt.Color` representing the item's name color.
+Returns a `Text` instance containing the item's translated name with the custom color applied.
 
-#### `getColoredName(ItemStack stack)`
-
-A default method that generates the item's translated display name and applies the color returned by `getColor()`.
-
-This method uses the item's translation key, preserving localization support.
+This method has a default implementation and does not need to be overridden unless custom name formatting is required.
 
 ### Example
 
@@ -86,20 +85,15 @@ public class ColoredItem extends Item implements ColoredStackItem {
 
 ## CustomHeldPoseItem
 
-Allows an item to define its own held animation pose when used by a player.
+`CustomHeldPoseItem` allows an item to define its own arm pose when held by a player.
+
+The returned pose uses Minecraft's `BipedEntityModel.ArmPose` enum.
 
 ### Methods
 
-#### `getArmPose(ItemStack stack, PlayerEntity player)`
+**`getArmPose(ItemStack stack, PlayerEntity player)`**
 
-Returns the `BipedEntityModel.ArmPose` that should be used when holding the item.
-
-| Parameter | Description |
-|---|---|
-| `stack` | The ItemStack being held. |
-| `player` | The player holding the item. |
-
-**Returns:** A `BipedEntityModel.ArmPose` defining the desired arm pose.
+Returns the arm pose that should be used while holding the item.
 
 ### Example
 
@@ -111,7 +105,11 @@ public class CustomPoseItem extends Item implements CustomHeldPoseItem {
 
     @Override
     public BipedEntityModel.ArmPose getArmPose(ItemStack stack, PlayerEntity player) {
-        return BipedEntityModel.ArmPose.BOW_AND_ARROW;
+        if (player.isSneaking()) {
+            return BipedEntityModel.ArmPose.SPYGLASS;
+        }
+
+        return BipedEntityModel.ArmPose.ITEM;
     }
 }
 ```
@@ -120,28 +118,21 @@ public class CustomPoseItem extends Item implements CustomHeldPoseItem {
 
 ## CustomKillSourceItem
 
-Allows an item to provide a custom `DamageSource` when killing an entity.
+`CustomKillSourceItem` allows an item to provide a custom `DamageSource` for kills.
 
-This can be used to customize death messages, damage attribution, and other behavior associated with the resulting damage source.
+This can be used to customize how kills are attributed to an item.
 
 ### Methods
 
-#### `getKillSource(PlayerEntity player, ItemStack stack)`
+**`getKillSource(PlayerEntity player, ItemStack stack)`**
 
-Returns the `DamageSource` that should be associated with the kill.
-
-| Parameter | Description |
-|---|---|
-| `player` | The player responsible for the kill. |
-| `stack` | The ItemStack used to perform the kill. |
-
-**Returns:** A `DamageSource` representing the custom kill source.
+Returns the `DamageSource` associated with the item.
 
 ### Example
 
 ```java
-public class CustomKillItem extends Item implements CustomKillSourceItem {
-    public CustomKillItem(Settings settings) {
+public class CustomSourceItem extends Item implements CustomKillSourceItem {
+    public CustomSourceItem(Settings settings) {
         super(settings);
     }
 
@@ -156,82 +147,90 @@ public class CustomKillItem extends Item implements CustomKillSourceItem {
 
 ## ItemWithSkins
 
-Allows an item to support multiple skins through its ItemStack NBT data.
+`ItemWithSkins` provides support for multiple skins on a single item.
 
-Each skin is represented by an `Identifier`, allowing developers to associate skins with different textures or models.
+Each skin is represented by an `Identifier`, allowing developers to associate different textures or models with the same item.
+
+The currently selected skin is stored in the item's NBT data under the `"skin"` key.
 
 ### Methods
 
-#### `getSkins()`
+**`getSkins()`**
 
-Returns a list of all available skin identifiers.
+Returns a `List<Identifier>` containing every skin available to the item.
 
-| Parameter | Description |
-|---|---|
-| None | No parameters required. |
+The order of the identifiers determines their respective skin indices.
 
-**Returns:** A `List<Identifier>` containing the available skins.
+**`getCurrentSkin(NbtCompound nbt)`**
 
-#### `getCurrentSkin(NbtCompound nbt)`
+Returns the currently selected skin index.
 
-A default method that retrieves the currently selected skin index from the provided NBT compound.
+If the `"skin"` key does not exist, this method returns `-1`, indicating that no custom skin is selected.
 
-If the `skin` key does not exist, the method returns `-1`.
+This method has a default implementation.
 
-| Parameter | Description |
-|---|---|
-| `nbt` | The NBT compound containing the skin data. |
+**`setSkin(NbtCompound nbt, int skin)`**
 
-**Returns:** The currently selected skin index, or `-1` if no skin is selected.
+Sets the current skin index in the provided NBT compound.
 
-#### `setSkin(NbtCompound nbt, int skin)`
-
-A default method that stores the selected skin index in the provided NBT compound.
-
-| Parameter | Description |
-|---|---|
-| `nbt` | The NBT compound to modify. |
-| `skin` | The index of the selected skin. |
+This method also has a default implementation.
 
 ### Example
 
 ```java
-public class SkinnedItem extends Item implements ItemWithSkins {
-    public SkinnedItem(Settings settings) {
+public class SkinsItem extends Item implements ItemWithSkins {
+    public SkinsItem(Settings settings) {
         super(settings);
     }
 
     @Override
     public List<Identifier> getSkins() {
         return List.of(
-            Identifier.of("example", "textures/item/skin_1.png"),
-            Identifier.of("example", "textures/item/skin_2.png")
+            new Identifier("citrine", "scythe_skin"),
+            new Identifier("minecraft", "stick"),
+            new Identifier("minecraft", "blaze_rod")
         );
+    }
+
+    public void cycleSkin(ItemStack stack) {
+        NbtCompound nbt = stack.getOrCreateNbt();
+
+        int next = getCurrentSkin(nbt) + 1;
+
+        if (next >= getSkins().size()) {
+            nbt.remove("skin");
+
+            if (nbt.isEmpty()) {
+                stack.setNbt(null);
+            }
+        } else {
+            setSkin(nbt, next);
+        }
     }
 }
 ```
 
-**Note:** `ItemWithSkins` provides the interface for skin data management. The actual application of skins to item rendering is handled separately.
+In this example, the item has three available skins. Calling `cycleSkin()` advances to the next skin, returning to the default appearance once the last skin has been reached.
+
+**Important:** Skin indices correspond to positions in the list returned by `getSkins()`. Make sure the stored index is within the list's bounds before accessing it.
 
 ---
 
 ## OnCritItem
 
-Allows an item to execute custom code when its holder performs a critical hit.
+`OnCritItem` allows an item to execute custom code when its holder performs a critical hit.
 
 ### Methods
 
-#### `onCrit(ItemStack stack, LivingEntity attacker, LivingEntity target)`
+**`onCrit(ItemStack stack, LivingEntity attacker, LivingEntity target)`**
 
-Called when the implementing item is used to perform a critical hit.
+Called when the implementing item scores a critical hit.
 
 | Parameter | Description |
 |---|---|
-| `stack` | The ItemStack used for the attack. |
-| `attacker` | The entity performing the critical hit. |
-| `target` | The entity receiving the critical hit. |
-
-**Returns:** Nothing (`void`).
+| `stack` | The item stack responsible for the critical hit. |
+| `attacker` | The entity performing the attack. |
+| `target` | The entity receiving the attack. |
 
 ### Example
 
@@ -254,38 +253,27 @@ public class CustomCritItem extends Item implements OnCritItem {
 
 ## OnHitSoundItem
 
-Allows an item to define a custom sound that plays when hitting an entity.
+`OnHitSoundItem` allows an item to specify the sound played when hitting an entity.
 
-The interface also provides methods for controlling the sound's volume and pitch.
+The interface also provides customizable volume and pitch values.
 
 ### Methods
 
-#### `getHitSound(World world, ItemStack stack, LivingEntity attacker, LivingEntity target)`
+**`getHitSound(World world, ItemStack stack, LivingEntity attacker, LivingEntity target)`**
 
-Returns the sound that should be played when the item hits an entity.
+Returns the `SoundEvent` that should be played when the item hits an entity.
 
-| Parameter | Description |
-|---|---|
-| `world` | The world in which the hit occurred. |
-| `stack` | The ItemStack used for the attack. |
-| `attacker` | The entity performing the attack. |
-| `target` | The entity receiving the attack. |
+**`getPitch(ItemStack stack)`**
 
-**Returns:** A `SoundEvent` to be played.
+Returns the pitch multiplier of the hit sound.
 
-#### `getPitch(ItemStack stack)`
+Defaults to `1.0f`.
 
-A default method that determines the pitch of the hit sound.
+**`getVolume(ItemStack stack)`**
 
-**Returns:** `1.0f` by default.
+Returns the volume multiplier of the hit sound.
 
-#### `getVolume(ItemStack stack)`
-
-A default method that determines the volume of the hit sound.
-
-**Returns:** `1.0f` by default.
-
-Both volume and pitch can be overridden to customize the resulting sound.
+Defaults to `1.0f`.
 
 ### Example
 
@@ -296,19 +284,23 @@ public class CustomSoundItem extends Item implements OnHitSoundItem {
     }
 
     @Override
-    public SoundEvent getHitSound(World world, ItemStack stack,
-                                  LivingEntity attacker, LivingEntity target) {
-        return SoundEvents.ENTITY_PLAYER_ATTACK_CRIT;
+    public SoundEvent getHitSound(
+        World world,
+        ItemStack stack,
+        LivingEntity attacker,
+        LivingEntity target
+    ) {
+        return SoundEvents.BLOCK_CHAIN_BREAK;
     }
 
     @Override
     public float getPitch(ItemStack stack) {
-        return 1.5f;
+        return 1.0f;
     }
 
     @Override
     public float getVolume(ItemStack stack) {
-        return 0.8f;
+        return 2.0f;
     }
 }
 ```
@@ -317,23 +309,23 @@ public class CustomSoundItem extends Item implements OnHitSoundItem {
 
 ## OnKillItem
 
-Allows an item to execute custom code when its holder kills an entity.
+`OnKillItem` allows an item to execute custom code when it kills an entity.
 
-The callback also returns a boolean that determines whether the target should die or remain alive.
+Unlike `OnCritItem`, this interface returns a boolean value, allowing the callback to influence the target's death handling.
 
 ### Methods
 
-#### `onKill(ItemStack stack, LivingEntity attacker, LivingEntity target)`
+**`onKill(ItemStack stack, LivingEntity attacker, LivingEntity target)`**
 
-Called when an entity is killed using the implementing item.
+Called when the implementing item kills an entity.
 
 | Parameter | Description |
 |---|---|
-| `stack` | The ItemStack responsible for the kill. |
-| `attacker` | The entity responsible for the kill. |
+| `stack` | The item stack responsible for the kill. |
+| `attacker` | The entity performing the attack. |
 | `target` | The entity being killed. |
 
-**Returns:** A boolean used by Citrine's kill handling to determine the target's death behavior.
+The returned boolean determines whether the target's death should proceed or whether it should remain alive. Consult the implementation's event handler for the exact meaning of `true` and `false`.
 
 ### Example
 
@@ -358,22 +350,22 @@ public class CustomKillItem extends Item implements OnKillItem {
 
 ## OnUserDeathItem
 
-Allows an item to execute custom code when its holder dies.
+`OnUserDeathItem` allows an item to execute custom code when its holder dies.
 
-This can be used to implement death-related effects or mechanics associated with a specific item.
+This can be used to implement custom death-related effects or behavior.
 
 ### Methods
 
-#### `onDeath(ItemStack stack, LivingEntity dead)`
+**`onDeath(ItemStack stack, LivingEntity dead)`**
 
 Called when the player holding the implementing item dies.
 
 | Parameter | Description |
 |---|---|
-| `stack` | The ItemStack associated with the death event. |
-| `dead` | The entity that died. |
+| `stack` | The item stack associated with the callback. |
+| `dead` | The entity that has died. |
 
-**Returns:** A boolean used by Citrine's death handling to determine whether the holder should die or remain alive.
+The returned boolean determines whether the holder's death should proceed or whether they should remain alive. Consult the implementation's event handler for the exact meaning of `true` and `false`.
 
 ### Example
 
@@ -386,7 +378,7 @@ public class DeathEffectItem extends Item implements OnUserDeathItem {
     @Override
     public boolean onDeath(ItemStack stack, LivingEntity dead) {
         if (dead instanceof PlayerEntity player) {
-            player.sendMessage(Text.literal("Death event triggered!"));
+            player.sendMessage(Text.literal("Your item has activated!"));
         }
 
         return false;
@@ -398,21 +390,17 @@ public class DeathEffectItem extends Item implements OnUserDeathItem {
 
 ## ShieldBreakerItem
 
-Allows an item to define how long an opponent's shield should be disabled after being successfully broken.
+`ShieldBreakerItem` allows an item to define how long an opponent's shield should be disabled for.
+
+The returned duration is measured in ticks.
 
 ### Methods
 
-#### `getShieldCooldown()`
+**`getShieldCooldown()`**
 
-Returns the duration of the shield-disable effect.
+Returns the duration of the shield disable effect, in ticks.
 
-| Parameter | Description |
-|---|---|
-| None | No parameters required. |
-
-**Returns:** An integer representing the shield cooldown in ticks.
-
-Minecraft runs at 20 ticks per second.
+For reference, 20 ticks equal one second.
 
 ### Example
 
@@ -429,25 +417,19 @@ public class ShieldBreakItem extends Item implements ShieldBreakerItem {
 }
 ```
 
-In this example, shields are disabled for 40 ticks (2 seconds).
+In this example, the item disables shields for 40 ticks (2 seconds).
 
 ---
 
 ## UseWhileSprintingItem
 
-Allows an item to define whether it can be used while its holder is sprinting.
+`UseWhileSprintingItem` allows an item to define whether its holder can use it while sprinting.
 
 ### Methods
 
-#### `canSprint(PlayerEntity user)`
+**`canSprint(PlayerEntity user)`**
 
-Determines whether the player is allowed to use the implementing item while sprinting.
-
-| Parameter | Description |
-|---|---|
-| `user` | The player attempting to use the item. |
-
-**Returns:** A boolean indicating whether sprinting use should be permitted.
+Returns whether the player should be allowed to use the item while sprinting.
 
 ### Example
 
@@ -468,79 +450,279 @@ Returning `true` allows the item to be used while sprinting.
 
 ---
 
+# Varying Models
+
+`VaryingModelItem` allows an item to use different models depending on its current context.
+
+This includes the transformation mode, the entity holding the item, and whether the holder is performing certain actions.
+
+All model utilities are located in:
+
+`org.carpentry.citrine.api.util.model`
+
 ## VaryingModelItem
-
-Allows an item to use different models depending on the ItemStack, its holder, or the current transformation mode.
-
-This is useful for items that need different appearances when held, displayed in the inventory, or used in other contexts.
 
 ### Methods
 
-#### `getModels()`
+**`getModels()`**
 
-Returns a list of all model identifiers that the item can use.
+Returns a list of every model identifier that the item may use.
 
-| Parameter | Description |
-|---|---|
-| None | No parameters required. |
+All identifiers that can be returned by `getModel()` should be included in this list.
 
-**Returns:** A `List<Identifier>` containing the available model identifiers.
+**`getModel(ItemStack stack, LivingEntity holder, ModelTransformationMode mode)`**
 
-#### `getModel(ItemStack stack, @Nullable LivingEntity holder, ModelTransformationMode mode)`
-
-Determines which model should be used for the item in the current rendering context.
+Determines which model should be used for the item.
 
 | Parameter | Description |
 |---|---|
-| `stack` | The ItemStack being rendered. |
-| `holder` | The entity holding the item. Can be `null` when rendering in the GUI. |
+| `stack` | The item stack being rendered. |
+| `holder` | The entity currently holding the item. May be `null`. |
 | `mode` | The current model transformation mode. |
 
-**Returns:** An `Identifier` corresponding to one of the models returned by `getModels()`, or `null` to use the item's default model.
+Returns an `Identifier` corresponding to one of the models provided by `getModels()`.
+
+Returning `null` causes the item's normal model to be used instead.
+
+**Note:** `holder` is `null` when the item is rendered in the GUI. Always account for this when accessing holder-specific information.
 
 ### Example
 
 ```java
-public class MultiModelItem extends Item implements VaryingModelItem {
-    private static final Identifier GUI_MODEL =
-        Identifier.of("example", "item/custom_gui");
+public class ManyModelsItem extends Item implements VaryingModelItem {
+    private static final Identifier GUI =
+        new Identifier("citrine", "dev_gui");
 
-    private static final Identifier HAND_MODEL =
-        Identifier.of("example", "item/custom_hand");
+    private static final Identifier POINTING =
+        new Identifier("citrine", "dev_pointing");
 
-    public MultiModelItem(Settings settings) {
+    public ManyModelsItem(Settings settings) {
         super(settings);
     }
 
     @Override
     public List<Identifier> getModels() {
-        return List.of(GUI_MODEL, HAND_MODEL);
+        return List.of(GUI, POINTING);
     }
 
     @Override
-    public Identifier getModel(ItemStack stack, @Nullable LivingEntity holder,
-                               ModelTransformationMode mode) {
-        if (mode == ModelTransformationMode.GUI) {
-            return GUI_MODEL;
+    public Identifier getModel(
+        ItemStack stack,
+        @Nullable LivingEntity holder,
+        ModelTransformationMode mode
+    ) {
+        Identifier id = ModelPresets.handheld(mode, GUI);
+
+        if (id != null) {
+            return id;
         }
 
-        return HAND_MODEL;
+        return ModelPresets.whileSneaking(holder, POINTING);
     }
 }
 ```
 
-**Important notes:**
+In this example, the item uses a dedicated GUI model and switches to the pointing model whenever its holder is sneaking. Otherwise, it uses the default item model.
 
-- All custom model identifiers should be included in `getModels()`.
-- Returning `null` allows the item to fall back to its normal model.
-- The `holder` parameter can be `null` during GUI rendering. Always account for this when accessing the holder.
-- The selected model depends on the transformation mode and any additional conditions implemented by the developer.
+## ModelPresets
+
+`ModelPresets` provides helper methods for common model-selection conditions.
+
+These methods return a model identifier when their respective conditions are met, or `null` when they are not.
+
+All methods are static and can be called directly.
+
+### handheld()
+
+**`handheld(ModelTransformationMode mode, Identifier guiModel)`**
+
+Returns the provided GUI model when the current transformation mode is either `GUI` or `GROUND`.
+
+Otherwise, returns `null`.
+
+Useful for providing a separate model for inventory displays and dropped item representations.
+
+### whileUsing()
+
+**`whileUsing(LivingEntity holder, ItemStack stack, Identifier usingModel)`**
+
+Returns the provided model when the holder is actively using an item of the same item type.
+
+Otherwise, returns `null`.
+
+The holder may be `null`, in which case the default model is used.
+
+### whileSneaking()
+
+**`whileSneaking(LivingEntity holder, Identifier sneakModel)`**
+
+Returns the provided model when the holder is sneaking.
+
+Otherwise, returns `null`.
+
+The holder may be `null`, in which case the default model is used.
+
+### Example
+
+```java
+@Override
+public Identifier getModel(
+    ItemStack stack,
+    @Nullable LivingEntity holder,
+    ModelTransformationMode mode
+) {
+    Identifier id = ModelPresets.handheld(mode, GUI);
+
+    if (id != null) return id;
+
+    id = ModelPresets.whileUsing(holder, stack, BLOCKING);
+
+    if (id != null) return id;
+
+    return ModelPresets.whileSneaking(holder, POINTING);
+}
+```
+
+The order of these checks matters. The first matching preset determines which model is returned.
+
+In this example:
+1. The GUI model takes priority when rendered in the GUI or on the ground.
+2. The blocking model takes priority while the item is being used.
+3. The pointing model is used while sneaking.
+4. If none of these conditions are met, the default model is used.
+
+## ModelUtils
+
+`ModelUtils` provides utility methods for checking the current transformation mode.
+
+### isGui()
+
+**`isGui(ModelTransformationMode mode)`**
+
+Returns `true` when the transformation mode is either `GUI` or `GROUND`.
+
+### isFixed()
+
+**`isFixed(ModelTransformationMode mode)`**
+
+Returns `true` when the transformation mode is `FIXED`.
 
 ---
 
-## Additional Notes
+# Combining Item Skins and Varying Models
 
-- Interfaces can be combined. An item can implement multiple Citrine interfaces simultaneously.
-- Default methods provide basic functionality without requiring additional overrides.
-- ItemStack-specific data, such as skins, should be handled through the ItemStack's NBT rather than storing mutable state directly in the Item class.
-- Some interfaces rely on client-side rendering hooks, while others are handled through gameplay events. Refer to their respective implementations when determining their execution environment.
+`ItemWithSkins` and `VaryingModelItem` can be implemented together to allow an item to have multiple skins, each with its own set of models.
+
+This is particularly useful for items that change appearance depending on their current state while also allowing players to customize their appearance.
+
+For example, an item could have:
+- A default skin.
+- A separate GUI model for each skin.
+- A separate model while using the item.
+- Different models for each additional skin.
+
+### Example
+
+```java
+public class SkinnedItem extends Item implements ItemWithSkins, VaryingModelItem {
+
+    private static final Identifier GUI =
+        new Identifier("citrine", "dev_gui");
+
+    private static final Identifier POINTING =
+        new Identifier("citrine", "dev_pointing");
+
+    private static Identifier suffix(Identifier id, String suffix) {
+        return new Identifier(
+            id.getNamespace(),
+            id.getPath() + suffix
+        );
+    }
+
+    public SkinnedItem(Settings settings) {
+        super(settings);
+    }
+
+    @Override
+    public List<Identifier> getSkins() {
+        return List.of(
+            new Identifier("citrine", "dev_skin")
+        );
+    }
+
+    @Override
+    public List<Identifier> getModels() {
+        List<Identifier> models = new ArrayList<>(List.of(GUI, POINTING));
+
+        for (Identifier skin : getSkins()) {
+            models.add(skin);
+            models.add(suffix(skin, "_gui"));
+            models.add(suffix(skin, "_pointing"));
+        }
+
+        return models;
+    }
+
+    @Override
+    public Identifier getModel(
+        ItemStack stack,
+        @Nullable LivingEntity holder,
+        ModelTransformationMode mode
+    ) {
+        NbtCompound nbt = stack.getNbt();
+
+        int skin = nbt == null ? -1 : getCurrentSkin(nbt);
+
+        List<Identifier> skins = getSkins();
+
+        boolean skinned = skin >= 0 && skin < skins.size();
+
+        Identifier base = skinned ? skins.get(skin) : null;
+
+        Identifier gui = skinned
+            ? suffix(base, "_gui")
+            : GUI;
+
+        Identifier pointing = skinned
+            ? suffix(base, "_pointing")
+            : POINTING;
+
+        Identifier id = ModelPresets.handheld(mode, gui);
+
+        if (id != null) return id;
+
+        id = ModelPresets.whileUsing(holder, stack, pointing);
+
+        if (id != null) return id;
+
+        return base;
+    }
+}
+```
+
+### Model Selection
+
+The example above selects models in the following order:
+
+| Condition | Selected model |
+|---|---|
+| GUI or ground rendering | Selected skin's `_gui` model |
+| Item is being used | Selected skin's `_pointing` model |
+| No matching condition | Selected skin's base model |
+| No custom skin selected | Default item models |
+
+When no custom skin is selected, the item's original models are used instead.
+
+**Important:** Every model identifier that can be returned by `getModel()` must also be included in `getModels()`. This includes the base models, GUI models, and any additional state-specific models.
+
+---
+
+# Additional Notes
+
+- Item interfaces can be freely combined. An item can implement as many interfaces as necessary.
+- Default interface methods do not need to be overridden unless their behavior needs to be customized.
+- Model selection should account for `null` holders to avoid unexpected `NullPointerException`s.
+- Skin indices are zero-based and correspond to the order of identifiers returned by `getSkins()`.
+- When combining skins and varying models, ensure every possible model identifier is registered through `getModels()`.
+
+For further information, refer to the individual interface implementations in Citrine's source code.
