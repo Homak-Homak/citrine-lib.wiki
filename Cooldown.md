@@ -6,7 +6,7 @@ Citrine provides a stack-based cooldown system that stores cooldown data directl
 
 ## StackCooldownManager
 
-StackCooldownManager provides static methods for setting, checking, tracking, and clearing stack cooldowns.
+StackCooldownManager provides a static method for setting stack cooldowns.
 
 ### Setting a cooldown
 
