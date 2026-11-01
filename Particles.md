@@ -1,8 +1,6 @@
 # Particle Utilities
 
-This page covers Citrine's custom particle system, which provides a configurable particle implementation with support for custom colors, scaling, transparency, rotation, physics, and more.
-
-Rather than requiring developers to create a separate particle implementation for every effect, Citrine provides a reusable particle system that can be configured through a builder.
+Provide a configurable particle implementation with support for multiple behaviour parameters.
 
 All particle utilities are located in:
 
@@ -64,22 +62,6 @@ Returns the registered particle type, which can then be passed to `ParticleBuild
 | --------- | -------------------------------------------------- |
 | `id`      | The identifier used to register the particle type. |
 
-Each registered particle type can be associated with its own particle texture and client-side particle factory.
-
-**`init()`**
-
-Initializes Citrine's built-in particle types.
-
-This method registers the following particle types:
-
-| Field         | Identifier            |
-| ------------- | --------------------- |
-| `GENERIC`     | `citrine:generic`     |
-| `GENERIC_ALT` | `citrine:generic_alt` |
-| `SQUARE`      | `citrine:square`      |
-| `DUST`        | `citrine:dust`        |
-| `WISP`        | `citrine:wisp`        |
-
 ### Registering Custom Particle Types
 
 Mods can register their own particle types using `register()`.
@@ -89,10 +71,6 @@ public static final ParticleType<CitrineParticleEffect> MY_PARTICLE =
     CitrineParticles.register(new Identifier("mymod", "my_particle"));
 ```
 
-Call registration during your mod's initialization.
-
-**Note:** Registering a particle type does not, by itself, define its texture or client-side rendering factory. These must also be configured through Minecraft's particle resource and client initialization systems.
-
 ---
 
 # Particle Configuration
@@ -100,8 +78,6 @@ Call registration during your mod's initialization.
 ## ParticleBuilder
 
 `ParticleBuilder` is the primary interface for configuring and spawning particles.
-
-It uses a chained method structure, allowing multiple properties to be configured before spawning.
 
 ### Creating a Builder
 
@@ -116,8 +92,6 @@ ParticleBuilder.create(CitrineParticles.GENERIC);
 Each builder starts with the default particle configuration.
 
 ## Properties
-
-The following methods configure the particle's appearance and behavior.
 
 ### Lifetime
 
@@ -173,17 +147,13 @@ Sets the starting and ending colors independently.
 | `start`   | The particle's initial RGB color. |
 | `end`     | The particle's final RGB color.   |
 
-Colors use hexadecimal RGB values (`0xRRGGBB`).
+Colors use hex RGB values (`0xRRGGBB`).
 
 Default: `0xFFFFFF`
 
 ```java
 .color(0xFF0000, 0x0000FF)
 ```
-
-The particle gradually transitions from red to blue.
-
-Java's `Color#getRGB()` can also be used to provide colors.
 
 ### Alpha
 
@@ -202,10 +172,10 @@ Sets the starting and ending transparency independently.
 
 Default: `1.0f`
 
-Values range from `0.0f` (fully transparent) to `1.0f` (fully opaque).
+Values range from `0` (fully transparent) to `1` (fully opaque).
 
 ```java
-.alpha(1.0f, 0.0f)
+.alpha(1, 0)
 ```
 
 The particle gradually fades out over its lifetime.
@@ -216,13 +186,11 @@ The particle gradually fades out over its lifetime.
 
 Sets the particle's initial rotation in radians.
 
-Default: `0.0f`
+Default: `0`
 
 ```java
-.rotation(1.57f)
+.rotation(1f)
 ```
-
-This rotates the particle by approximately 90 degrees.
 
 ### Spin
 
@@ -280,21 +248,15 @@ Default: `false`
 .fullBright()
 ```
 
-This is useful for glowing effects, magical particles, and other effects that should remain visible in dark environments.
-
 ### Collision
 
 **`noCollision()`**
 
-Disables collision with the world.
-
-Default: collision enabled.
+Disables collision with the world, the collision is enabled by default.
 
 ```java
 .noCollision()
 ```
-
-When enabled by default, particles can collide with the world according to Minecraft's particle collision behavior.
 
 ---
 
