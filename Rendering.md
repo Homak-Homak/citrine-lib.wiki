@@ -4,16 +4,7 @@ This page covers the rendering utilities provided by Citrine, including custom w
 
 ## Quad Renderer
 
-`QuadRenderer` provides utilities for rendering 2D textured quads in the Minecraft world. Quads can be rendered immediately or scheduled to render over a specified duration.
-
-Scheduled quads support:
-- Custom positioning, dimensions, and rotation.
-- Texture selection and UV tiling.
-- Configurable opacity and fading.
-- Scaling and animated scale-up effects.
-- Continuous rotation around a selected axis.
-- Tick-based and frame-based lifetimes.
-- Server-side scheduling and client synchronization.
+`QuadRenderer` provides methods for rendering 2D textured quads (planes) in the world.
 
 All methods are found in:
 
@@ -44,28 +35,26 @@ QuadRenderer.scheduleClient(
 
 | Parameter | Description |
 |---|---|
-| `pos` | World-space position of the quad (`Vec3d`). |
+| `pos` | World-space position of the quad. |
 | `width` | Width of the quad. |
 | `height` | Height of the quad. |
-| `rotation` | Rotation around the X, Y, and Z axes (`Vec3d`, in degrees). |
+| `rotation` | Rotation around the X, Y, and Z axes (in degrees). |
 | `scale` | Initial scale multiplier. |
 | `texture` | Texture identifier. |
 | `duration` | How long the quad remains rendered, in ticks. |
-| `fade` | Whether the quad fades out. |
+| `fade` | Whether the quad should fade over time. |
 | `fadeStart` | Tick at which fading begins. |
 | `scaleUp` | Whether the quad scales up over time. |
 | `scaleStart` | Tick at which scaling begins. |
-| `scaleFactor` | Final scale multiplier relative to the initial scale. |
+| `scaleFactor` | How much the quad scales up to if scaleUp is true. |
 | `alpha` | Initial opacity, from `0.0` to `1.0`. |
-| `tileTexture` | Whether the texture should tile to preserve its proportions rather than stretch. |
-
-The quad is automatically removed once its duration expires.
+| `tileTexture` | If the texture should tile or stretch to fit the quad dimensions. |
 
 ### Rotation and Spinning
 
 Quads can be configured to continuously rotate around a specified axis.
 
-Use the overload accepting `SpinAxis` and `rotMult`:
+Use the method accepting `SpinAxis` and `rotMult`:
 
 ```java
 QuadRenderer.scheduleClient(
@@ -104,11 +93,9 @@ QuadRenderer.scheduleClientFrames(
 );
 ```
 
-This is useful for visual effects that should progress independently of the game's tick rate.
-
 **`scheduleClient240Hz()`**
 
-Provides a convenient alternative for effects designed around a 240 FPS reference.
+Schedules a quad timed using 240 time units per second instead of ticks.
 
 ```java
 QuadRenderer.scheduleClient240Hz(
@@ -119,9 +106,7 @@ QuadRenderer.scheduleClient240Hz(
 );
 ```
 
-The supplied duration and animation timings are converted according to the client's current FPS.
-
-### Server-Side Rendering
+### Sending Quads From The Server
 
 Quads can also be scheduled from the server using `scheduleCommon()`.
 
@@ -137,7 +122,7 @@ QuadRenderer.scheduleCommon(
 
 The renderer sends the quad's parameters to players in the specified `ServerWorld`, where the effect is scheduled on their clients.
 
-An additional overload supports continuous rotation:
+Same as client, these support rotation:
 
 ```java
 QuadRenderer.scheduleCommon(
@@ -150,11 +135,9 @@ QuadRenderer.scheduleCommon(
 );
 ```
 
-**Note:** Server-side scheduling broadcasts to every player in the specified world. It does not currently provide a per-player targeting option.
-
 ### Immediate Rendering
 
-`renderImmediate()` renders a quad directly rather than scheduling it.
+`renderImmediate()` renders a quad directly in the current frame.
 
 ```java
 QuadRenderer.renderImmediate(
@@ -171,11 +154,9 @@ QuadRenderer.renderImmediate(
 );
 ```
 
-Unlike scheduled rendering, immediate rendering does not automatically handle lifetime, fading, or animation. It must be called from an appropriate rendering context.
-
 ### Managing Scheduled Quads
 
-Citrine provides methods for clearing scheduled effects:
+The system provides methods for clearing scheduled effects:
 
 | Method | Description |
 |---|---|
@@ -213,39 +194,13 @@ This creates a quad above the player that:
 - Rotates around the Y axis.
 - Uses the specified texture without tiling.
 
-### Texture Tiling
-
-The `tileTexture` parameter controls how textures are mapped onto quads.
-
-- `false`: Stretches the texture to fill the entire quad.
-- `true`: Repeats the texture UVs to preserve its proportions.
-
-This is useful when rendering effects with non-square textures on differently proportioned quads.
-
----
-
 # Cube Renderer
 
-`CubeRenderer` provides a utility for rendering textured 3D cubes directly into the Minecraft world. Cubes can have individual textures for each of their six faces, custom dimensions, rotation, scaling, transparency, and timed animations.
-
-It also manages the rendering of queued `QuadRenderer` objects, allowing both renderers to share a world-rendering pass.
-
-**Package:** `org.carpentry.citrine.api.render`
+`CubeRenderer` provides similar methods for rendering textured 3D cubes in the world.
 
 ## TextureFaceData
 
 `TextureFaceData` stores the textures used by each face of a cube.
-
-The six faces are represented by the following constants:
-
-| Constant | Face |
-|---|---|
-| `FRONT` | Front |
-| `BACK` | Back |
-| `TOP` | Top |
-| `BOTTOM` | Bottom |
-| `RIGHT` | Right |
-| `LEFT` | Left |
 
 Create a `TextureFaceData` instance by supplying an identifier for each face:
 
@@ -270,7 +225,7 @@ CubeRenderer.TextureFaceData textures =
     );
 ```
 
-Individual textures can be retrieved using `get(int faceIndex)` or the corresponding getter methods:
+Individual textures can be retrieved using `get(int faceIndex)` or getter methods:
 
 - `getFront()`
 - `getBack()`
@@ -305,29 +260,25 @@ CubeRenderer.scheduleClient(
 
 | Parameter | Description |
 |---|---|
-| `pos` | World position of the cube (`Vec3d`). |
+| `pos` | World-space position of the quad. |
 | `width` | Width of the cube. |
 | `height` | Height of the cube. |
 | `depth` | Depth of the cube. |
-| `rotation` | Rotation around the X, Y, and Z axes, in degrees. |
-| `scale` | Base scale of the cube. |
+| `rotation` | Rotation around the X, Y, and Z axes (in degrees). |
+| `scale` | Initial scale multiplier. |
 | `textures` | `TextureFaceData` containing the six face textures. |
-| `duration` | How long the cube remains queued, in ticks. |
-| `fade` | Whether the cube fades out near the end of its lifetime. |
-| `fadeStart` | Tick at which the fade animation begins. |
-| `scaleUp` | Whether the cube scales up during its lifetime. |
-| `scaleStart` | Tick at which the scaling animation begins. |
-| `scaleFactor` | Final scale multiplier relative to the base scale. |
-| `alpha` | Base opacity, from `0.0` to `1.0`. |
-| `tileTexture` | Whether textures should tile to preserve their proportions. |
-
-A duration of `0` or less is ignored.
+| `duration` | How long the quad remains rendered, in ticks. |
+| `fade` | Whether the quad should fade over time. |
+| `fadeStart` | Tick at which fading begins. |
+| `scaleUp` | Whether the quad scales up over time. |
+| `scaleStart` | Tick at which scaling begins. |
+| `scaleFactor` | How much the quad scales up to if scaleUp is true. |
+| `alpha` | Initial opacity, from `0.0` to `1.0`. |
+| `tileTexture` | If the texture should tile or stretch to fit the cube dimensions. |
 
 ### `scheduleCommon()`
 
-Schedules a cube for rendering on the clients of every player in a given `ServerWorld`.
-
-Its parameters are equivalent to `scheduleClient()`, but it takes a `ServerWorld` as its first argument.
+Schedules a cube for rendering on the clients of every player in a given world, has the same parameters as `scheduleClient`.
 
 ```java
 CubeRenderer.scheduleCommon(
@@ -348,87 +299,13 @@ CubeRenderer.scheduleCommon(
 );
 ```
 
-This sends the cube's rendering data through the `citrine:cube_render` packet. The server does not render the cube itself; each receiving client schedules it locally.
-
-## Frame-timed rendering
-
-### `scheduleClient240Hz()`
-
-Provides an alternative scheduling method that accepts durations expressed relative to a 240 FPS reference.
-
-```java
-CubeRenderer.scheduleClient240Hz(
-    pos,
-    width, height, depth,
-    rotation,
-    scale,
-    textures,
-    duration,
-    fade,
-    fadeStart,
-    scaleUp,
-    scaleStart,
-    scaleFactor,
-    alpha,
-    tileTexture
-);
-```
-
-The supplied timing values are converted using the client's current FPS before being passed to the frame-timed queue.
-
-This is intended for effects that need finer timing than ordinary tick-based scheduling.
-
-**Note:** The current implementation uses the FPS value at scheduling time. It does not continuously recalculate the duration if the client's FPS changes.
-
 ## Animations
 
-### Fading
-
-When `fade` is enabled, the cube gradually loses opacity after `fadeStart`.
-
-The fade progresses over the remaining lifetime of the cube.
-
-### Scaling
-
-When `scaleUp` is enabled, the cube gradually scales from its base scale toward the configured `scaleFactor`.
-
-The scaling uses a quadratic progression, producing a gradual acceleration rather than a linear change.
-
-For example, a `scaleFactor` of `2.0f` results in a final scale twice the original scale.
-
-### Rotation
-
-The `rotation` parameter accepts a `Vec3d`, with each component representing the rotation in degrees:
-
-```java
-Vec3d rotation = new Vec3d(
-    45.0, // X
-    90.0, // Y
-    0.0   // Z
-);
-```
-
-The renderer applies rotations in Y, X, then Z order.
-
-## Texture tiling
-
-The `tileTexture` parameter determines how textures are mapped onto cube faces.
-
-- `false`: The texture is stretched across the entire face.
-- `true`: UV coordinates are adjusted according to the texture's aspect ratio, allowing the texture to tile instead of being stretched out of proportion.
-
-Texture dimensions are cached by identifier and cleared when client resources reload.
-
-## Clearing queued cubes
-
-| Method | Description |
-|---|---|
-| `clearAllCubes()` | Clears both the tick-based and frame-timed cube queues. |
-| `clearFrameQuads()` | Currently clears the tick-based cube queue; see the implementation note below. |
+Same as the quad impl.
 
 ## Example
 
-A simple cube effect with separate face textures, rotation, and a fade-out animation:
+A cube effect with separate face textures, rotation, and a fade animation:
 
 ```java
 CubeRenderer.TextureFaceData textures =
@@ -454,10 +331,3 @@ CubeRenderer.scheduleClient(
 ```
 
 This schedules a one-block-sized cube at the player's position. It rotates by 45 degrees around the Y axis, remains visible for 40 ticks, and fades during the final 20 ticks.
-
-## Implementation notes
-
-- `CubeRenderer` also renders queued `QuadRenderer` objects. You do not need a separate world-render event for those queued quads.
-- Cube faces are sorted by their distance from the camera before rendering.
-- The renderer uses depth testing, blending, and face culling.
-- Each cube is represented by six independently rendered faces, allowing each face to have its own texture.
