@@ -1,4 +1,4 @@
-# Screen Effects
+# Overview
 
 Citrine provides client-side screen effects for adding visual feedback to gameplay. These include screen flashes and screen shake, both of which support easing and can be triggered through server-side networking.
 
