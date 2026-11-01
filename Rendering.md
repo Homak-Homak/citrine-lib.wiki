@@ -19,23 +19,6 @@ All methods are found in:
 
 `org.carpentry.citrine.api.render`
 
-### Initialization
-
-The renderer must be initialized on the client.
-
-Call `QuadRenderer.init()` during client initialization:
-
-```java
-@Override
-public void onInitializeClient() {
-    QuadRenderer.init();
-}
-```
-
-This registers the client tick event and networking receivers responsible for updating and rendering scheduled quads.
-
-**Important:** Do not initialize the renderer multiple times. Doing so can register duplicate event listeners and packet receivers.
-
 ### Scheduling Quads
 
 The primary method for scheduling a quad is `scheduleClient()`.
@@ -248,21 +231,6 @@ This is useful when rendering effects with non-square textures on differently pr
 It also manages the rendering of queued `QuadRenderer` objects, allowing both renderers to share a world-rendering pass.
 
 **Package:** `org.carpentry.citrine.api.render`
-
-## Initialization
-
-Call `CubeRenderer.init()` from your client initializer.
-
-```java
-@Override
-public void onInitializeClient() {
-    CubeRenderer.init();
-}
-```
-
-This registers the client tick event, networking receiver, world-render event, and texture-size resource reload listener.
-
-`CubeRenderer.init()` is client-side and should not be called from common initialization.
 
 ## TextureFaceData
 
