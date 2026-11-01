@@ -13,7 +13,6 @@ Citrine provides the following item interfaces:
 | Interface | Description |
 |---|---|
 | `ColoredStackItem` | Applies custom colors to item names. |
-| `CustomHeldPoseItem` | Defines custom arm poses while holding an item. |
 | `CustomKillSourceItem` | Provides a custom damage source for kills. |
 | `CustomHeldPoseItem` | Defines custom arm poses while holding an item. |
 | `ItemWithSkins` | Adds support for multiple item skins. |
