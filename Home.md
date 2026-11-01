@@ -27,5 +27,3 @@ dependencies {
 	modImplementation "maven.modrinth:citrine:${project.citrine_ver}"
 }
 ```
-
-# Documented Features:
