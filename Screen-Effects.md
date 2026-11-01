@@ -1,6 +1,6 @@
 # Overview
 
-Citrine provides client-side screen effects for adding visual feedback to gameplay. These include screen flashes and screen shake, both of which support easing and can be triggered through server-side networking.
+Citrine provides client-side screen effects for (usually) impact effects. These include screen flashes and screen shake.
 
 **Packages:**
 - `org.carpentry.citrine.api.client.flash`
@@ -8,7 +8,7 @@ Citrine provides client-side screen effects for adding visual feedback to gamepl
 
 ## Screen Flash
 
-The screen flash system overlays the player's HUD with either a solid color or a texture. The overlay gradually fades according to the selected `EasingType`.
+The screen flash overlays the player's HUD with either a solid color or a texture, fades according to the passed `EasingType`.
 
 ### ScreenFlash
 
@@ -32,15 +32,15 @@ public record ScreenFlash(
 | `img` | Texture used for the overlay. |
 | `type` | Easing function controlling the fade. |
 
-A flash uses either `color` or `img`, depending on the selected overload.
+A flash uses either `color` or `img`, depending on the selected method.
 
 ### ScreenFlashManager
 
-`ScreenFlashManager` manages active screen flashes on the client.
+`ScreenFlashManager` manages screen flashes on the client.
 
 #### `addFlash()`
 
-Adds a new color-based or texture-based screen flash.
+Adds a color or texture-based flash.
 
 ```java
 ScreenFlashManager.addFlash(
@@ -60,15 +60,13 @@ ScreenFlashManager.addFlash(
 );
 ```
 
-Both overloads accept:
+Both methods accept:
 
 | Parameter | Description |
 |---|---|
 | `ticks` | Duration of the flash. |
 | `color` / `img` | Color or texture to display. |
-| `type` | Easing function used during the fade. |
-
-The manager obtains the current world time and uses it as the flash's start time. If the client has no active world, the flash is ignored.
+| `type` | Easing function used for the fade. |
 
 #### Other methods
 
@@ -78,35 +76,13 @@ The manager obtains the current world time and uses it as the flash's start time
 | `removeFlash(ScreenFlash)` | Removes a specific flash. |
 | `clearExpired(float currentTime)` | Removes flashes whose duration has elapsed. |
 
-### ScreenFlashHudElement
-
-`ScreenFlashHudElement` implements Fabric's `HudRenderCallback` and is responsible for rendering active flashes.
-
-During HUD rendering, it:
-
-1. Retrieves the current world time and tick delta.
-2. Removes expired flashes.
-3. Calculates each flash's elapsed time and progress.
-4. Applies the selected easing function to determine opacity.
-5. Draws the color or texture overlay across the screen.
-
-The overlay's alpha is calculated as:
-
-```java
-float alpha = 1.0f - flash.type().getEased(progress);
-```
-
-The resulting alpha is applied to the HUD overlay.
-
-**Important:** `ScreenFlashHudElement` must be registered as a HUD render callback by the client initialization code. The class itself does not register automatically.
-
 ## Networked Screen Flash
 
-`NetworkedScreenFlashManager` allows the server to trigger screen flashes for individual players or collections of players.
+`NetworkedScreenFlashManager` allows the server to trigger screen flashes for a list of players.
 
 ### `sendFlash()`
 
-There are two overloads for sending flashes.
+There are two methods for sending flashes.
 
 **Color-based flash:**
 
@@ -132,8 +108,6 @@ NetworkedScreenFlashManager.sendFlash(
 
 Both methods accept a `ServerPlayerEntity`, duration, and easing type, with either a `Color` or an `Identifier`.
 
-The manager sends the corresponding packet to the target player. The duration is converted to an integer before transmission.
-
 ### Multiple players
 
 The manager also supports sending flashes to collections of players:
@@ -151,7 +125,7 @@ Players that are not `ServerPlayerEntity` instances are skipped.
 
 ## Screen Shake
 
-The screen shake system produces randomized horizontal and vertical noise values that can be used to offset the player's camera.
+The screen shake system offsets the player's camera in a random motion to create an impact effect.
 
 Unlike screen flashes, screen shake is represented by individual `ScreenShakeInstance` objects managed by `ScreenShakeManager`.
 
@@ -171,25 +145,19 @@ new ScreenShakeInstance(
 |---|---|
 | `easing` | Easing function controlling how the shake loses intensity. |
 | `intensity` | Initial shake strength. |
-| `durationTicks` | Duration of the shake, in ticks. |
+| `durationTicks` | Duration of the shake in ticks. |
 
-The duration is clamped to a minimum of one tick.
+The duration cannot be 0 or less.
 
 #### `getStrength(float tickDelta)`
 
-Returns the current shake strength, interpolated using the supplied tick delta.
+Returns the current shake strength.
 
-The strength starts at the configured intensity and gradually decreases toward zero according to the selected easing function.
-
-#### `tick()`
-
-Advances the instance's age by one tick.
-
-Returns `true` when the instance has reached its duration and should be removed.
+The strength starts at the configured intensity and decreases to zero according to the passed easing function.
 
 ### ScreenShakeManager
 
-`ScreenShakeManager` manages all active screen shake instances.
+`ScreenShakeManager` manages all screen shake instances.
 
 #### `add()`
 
@@ -205,20 +173,6 @@ ScreenShakeManager.add(
 );
 ```
 
-Multiple instances can be active simultaneously.
-
-#### `tick()`
-
-Advances the manager's shake state.
-
-This method:
-- Updates the previous and current noise values.
-- Generates new randomized horizontal and vertical noise.
-- Advances all active shake instances.
-- Removes instances that have expired.
-
-It should be called once per client tick.
-
 #### `getStrength(float tickDelta)`
 
 Returns the combined strength of all active shake instances.
@@ -227,15 +181,11 @@ The total is capped at `MAX_STRENGTH`, currently `15.0f`, to prevent stacked eff
 
 #### `noiseX(float tickDelta)` and `noiseY(float tickDelta)`
 
-Return interpolated horizontal and vertical noise values.
-
-Both values are interpolated between the previous and current tick's randomized noise, using the supplied tick delta.
-
-These values are intended to be used when applying camera offsets.
+Return the horizontal and vertical offset values.
 
 #### `clear()`
 
-Removes all active shake instances and resets the stored noise values.
+Removes all active shake instances.
 
 ## Networked Screen Shake
 
@@ -259,15 +209,7 @@ NetworkedScreenShake.shake(
 | `intensity` | Initial shake strength. |
 | `ticks` | Duration of the shake, in ticks. |
 
-The method sends the `citrine:screen_shake` packet containing the easing type, intensity, and duration.
-
-The receiving client is responsible for creating and managing the corresponding `ScreenShakeInstance`.
-
 ## Example: Combining Screen Effects
-
-Screen effects can be combined to provide more noticeable feedback for gameplay events.
-
-For example, a powerful attack could trigger a brief red flash and a screen shake:
 
 ```java
 // Server-side
@@ -285,5 +227,3 @@ NetworkedScreenShake.shake(
     15
 );
 ```
-
-This sends both effects to the target player independently.
