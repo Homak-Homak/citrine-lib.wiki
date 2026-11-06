@@ -1,6 +1,6 @@
 # Particle Utilities
 
-Provide a configurable particle implementation with support for multiple behaviour parameters.
+Citrine provides a configurable particle system with support for multiple behaviour parameters.
 
 All particle utilities are located in:
 
@@ -46,8 +46,6 @@ This creates a particle with a lifetime of 40 ticks, a scale of 0.5, and a red c
 
 # Particle Registration
 
-## CitrineParticles
-
 `CitrineParticles` provides methods for registering particle types and contains references to Citrine's built-in particle types.
 
 ### Methods
@@ -75,8 +73,6 @@ public static final ParticleType<CitrineParticleEffect> MY_PARTICLE =
 
 # Particle Configuration
 
-## ParticleBuilder
-
 `ParticleBuilder` is the primary interface for configuring and spawning particles.
 
 ### Creating a Builder
@@ -93,7 +89,7 @@ Each builder starts with the default particle configuration.
 
 ## Properties
 
-### Lifetime
+**Lifetime**
 
 **`lifetime(int ticks)`**
 
@@ -109,7 +105,7 @@ Default: `20`
 
 In this example, the particle lasts approximately 2 seconds.
 
-### Scale
+**Scale**
 
 **`scale(float s)`**
 
@@ -132,7 +128,7 @@ Default: `0.1f`
 
 The particle gradually grows from 0.1 to 1.0 over its lifetime.
 
-### Color
+**Color**
 
 **`color(int rgb)`**
 
@@ -155,7 +151,7 @@ Default: `0xFFFFFF`
 .color(0xFF0000, 0x0000FF)
 ```
 
-### Alpha
+**Alpha**
 
 **`alpha(float a)`**
 
@@ -180,7 +176,7 @@ Values range from `0` (fully transparent) to `1` (fully opaque).
 
 The particle gradually fades out over its lifetime.
 
-### Rotation
+**Rotation**
 
 **`rotation(float radians)`**
 
@@ -192,7 +188,7 @@ Default: `0`
 .rotation(1f)
 ```
 
-### Spin
+**Spin**
 
 **`spin(float radiansPerTick)`**
 
@@ -206,7 +202,7 @@ Default: `0.0f`
 
 Positive values rotate the particle in one direction, while negative values rotate it in the opposite direction.
 
-### Gravity
+**Gravity**
 
 **`gravity(float g)`**
 
@@ -220,7 +216,7 @@ Default: `0.0f`
 
 Higher values increase the effect of gravity, while negative values can produce upward acceleration.
 
-### Drag
+**Drag**
 
 **`drag(float multiplier)`**
 
@@ -234,11 +230,11 @@ Default: `0.98f`
 
 Values below `1.0f` gradually reduce the particle's velocity, while values above `1.0f` increase it.
 
-### Full Bright
+**Fullbright**
 
 **`fullBright()`**
 
-Enables full-bright rendering for the particle.
+Enables fullbright rendering for the particle.
 
 When enabled, the particle ignores normal world lighting and renders at maximum brightness.
 
@@ -248,7 +244,7 @@ Default: `false`
 .fullBright()
 ```
 
-### Collision
+**Collision**
 
 **`noCollision()`**
 
@@ -266,7 +262,7 @@ In addition to configuring the particle itself, `ParticleBuilder` provides metho
 
 Unlike the other properties, motion is not stored inside `ParticleProperties`. It is supplied separately when the particle is spawned.
 
-### Motion
+**Motion**
 
 **`motion(double x, double y, double z)`**
 
@@ -286,7 +282,7 @@ Default: `0.0` on all axes.
 
 This gives the particle an initial upward velocity.
 
-### Random Motion
+**Random Motion**
 
 **`randomMotion(double amount)`**
 
@@ -302,7 +298,7 @@ Default: `0.0`
 
 This adds a randomized velocity component to each particle, producing a scattered effect.
 
-### Combining Motion
+**Combining Motion**
 
 Both methods can be used together.
 
@@ -316,8 +312,6 @@ In this example, every particle receives an upward velocity of `0.5`, with addit
 ---
 
 # Building and Spawning
-
-## build()
 
 **`build()`**
 
@@ -333,8 +327,6 @@ CitrineParticleEffect effect = ParticleBuilder.create(CitrineParticles.GENERIC)
 ```
 
 The resulting effect can be used wherever a `CitrineParticleEffect` is required.
-
-## spawn()
 
 **`spawn(World world, double x, double y, double z)`**
 
@@ -382,7 +374,7 @@ This spawns 16 particles at the specified position, each with randomized movemen
 
 It is primarily used internally by Citrine's particle system, but can also be instantiated directly if needed.
 
-### Parameters
+**Parameters**
 
 | Parameter    | Type      | Description                               |
 | ------------ | --------- | ----------------------------------------- |
@@ -400,7 +392,7 @@ It is primarily used internally by Citrine's particle system, but can also be in
 | `fullBright` | `boolean` | Whether full-bright rendering is enabled. |
 | `collision`  | `boolean` | Whether world collision is enabled.       |
 
-### DEFAULT
+**DEFAULT**
 
 `ParticleProperties.DEFAULT` provides the default particle configuration.
 
@@ -420,7 +412,7 @@ It is primarily used internally by Citrine's particle system, but can also be in
 | Full bright | `false`    |
 | Collision   | `true`     |
 
-### Serialization
+**Serialization**
 
 `ParticleProperties` provides serialization methods for networking and data codecs.
 
@@ -451,7 +443,7 @@ It represents a particle effect containing:
 - A registered particle type.
 - A `ParticleProperties` instance.
 
-### Methods
+**Methods**
 
 **`props()`**
 
@@ -469,7 +461,7 @@ Serializes the particle properties into the provided packet buffer.
 
 Returns the registered particle type's identifier as a string.
 
-### FACTORY
+**FACTORY**
 
 `FACTORY` provides the factory used to deserialize particle effects.
 
@@ -489,7 +481,7 @@ This codec converts between `ParticleProperties` and `CitrineParticleEffect`.
 
 # Custom Particle Rendering
 
-## CitrineParticle
+**CitrineParticle**
 
 `CitrineParticle` is Citrine's client-side particle implementation.
 
@@ -507,7 +499,7 @@ Its functionality includes:
 
 Most developers will not need to interact with this class directly, as `ParticleBuilder` handles configuration and spawning.
 
-### Factory
+**Factory**
 
 `CitrineParticle.Factory` implements Minecraft's `ParticleFactory<CitrineParticleEffect>`.
 
@@ -541,7 +533,7 @@ ParticleBuilder.create(CitrineParticles.GENERIC)
     );
 ```
 
-### Result
+**Result**
 
 This configuration creates 16 particles around the player's position.
 
