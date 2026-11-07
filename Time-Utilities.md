@@ -8,11 +8,9 @@ Citrine provides utilities for converting real-world time units into Minecraft t
 
 ## TimeUtils
 
-`TimeUtils` provides static methods for converting seconds, minutes, and hours into Minecraft ticks.
+`TimeUtils` provides static methods for converting seconds, minutes, and hours into ticks.
 
-Minecraft normally runs at 20 ticks per second, meaning:
-
-| Unit | Minecraft ticks |
+| Unit | Ticks |
 |---|---:|
 | 1 second | 20 |
 | 1 minute | 1,200 |
@@ -69,7 +67,7 @@ Tasks are processed at the end of their respective tick events.
 
 It automatically registers its tick handler through `ClientTickEvents.END_CLIENT_TICK` when the class is initialized.
 
-### `schedule()`
+**`schedule()`**
 
 Schedules a `Runnable` to execute after a specified delay.
 
@@ -89,7 +87,7 @@ TickSchedulerClient.schedule(
 
 The task is removed after execution.
 
-### `scheduleRepeating()`
+**`scheduleRepeating()`**
 
 Schedules an action to execute once per client tick for a specified number of executions.
 
@@ -118,7 +116,7 @@ For example, scheduling 5 executions produces iteration values `0`, `1`, `2`, `3
 
 It automatically registers its tick handler through `ServerTickEvents.END_SERVER_TICK` when the class is initialized.
 
-### `schedule()`
+**`schedule()`**
 
 Schedules a `Runnable` to execute after a specified server tick delay.
 
@@ -133,7 +131,7 @@ TickSchedulerServer.schedule(
 
 Unlike the client scheduler, this method returns a `ScheduledTask` instance.
 
-### `scheduleRepeating()`
+**`scheduleRepeating()`**
 
 Schedules an action to execute once per server tick for a specified number of executions.
 
