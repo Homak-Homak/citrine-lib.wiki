@@ -64,6 +64,8 @@ Returns the registered particle type, which can then be passed to `ParticleBuild
 
 Mods can register their own particle types using `register()`.
 
+Currently, particles with animated/interchanging textures (such as end rod particle textures) are ***not*** supported by Citrine's particle system.
+
 ```java
 public static final ParticleType<CitrineParticleEffect> MY_PARTICLE =
     CitrineParticles.register(new Identifier("mymod", "my_particle"));
@@ -469,7 +471,7 @@ It supports reading from both a `StringReader` and a `PacketByteBuf`.
 
 When reading from a `StringReader`, the factory uses `ParticleProperties.DEFAULT`. This means the vanilla `/particle` command uses default properties rather than custom builder configurations.
 
-### codec()
+**codec()**
 
 **`codec(ParticleType<CitrineParticleEffect> type)`**
 
