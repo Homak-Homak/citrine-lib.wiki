@@ -38,6 +38,7 @@ public class MyItem extends Item implements ShieldBreakerItem {
     }
 }
 ```
+In this example, the item is able to break through shields, setting the cooldown for 40 ticks (2 seconds).
 
 ---
 
