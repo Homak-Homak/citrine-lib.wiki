@@ -1,10 +1,10 @@
-# Item Utilities
+# Overview
 
 All item interfaces are located in:
 
 `org.carpentry.citrine.api.item`
 
-## Overview
+---
 
 Citrine provides the following item interfaces:
 
