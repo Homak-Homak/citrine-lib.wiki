@@ -27,7 +27,9 @@ CitrineParticles.GENERIC
 CitrineParticles.GENERIC_ALT
 CitrineParticles.SQUARE
 CitrineParticles.DUST
-CitrineParticles.WISP
+CitrineParticles.CLOUD
+CitrineParticles.STAR
+CitrineParticles.TWINKLE
 ```
 
 To spawn a particle, use `ParticleBuilder`:
