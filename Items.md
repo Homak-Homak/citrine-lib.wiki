@@ -14,13 +14,13 @@ Citrine provides the following item interfaces:
 | `CustomKillSourceItem` | Provides a custom damage source for kills. |
 | `CustomHeldPoseItem` | Defines custom arm poses while holding an item. |
 | `ItemWithSkins` | Adds support for multiple item skins. |
-| `OnCritItem` | Executes code when the item scores a critical hit. |
-| `OnHitSoundItem` | Defines custom sounds played when hitting an entity. |
-| `OnKillItem` | Executes code when the item kills an entity. |
-| `OnUserDeathItem` | Executes code when the item's holder dies. |
+| `OnCritItem` | Executes code on a critical hit. |
+| `OnHitSoundItem` | Defines custom sounds played on entity hit. |
+| `OnKillItem` | Executes code when the upon killing an entity. |
+| `OnUserDeathItem` | Executes code when the holder dies. |
 | `ShieldBreakerItem` | Defines how long shields are disabled. |
 | `UseWhileSprintingItem` | Allows an item to be used while sprinting. |
-| `VaryingModelItem` | Allows an item to use multiple models depending on its context. |
+| `VaryingModelItem` | Allows an item to use multiple models depending on context. |
 
 ## Getting Started
 
@@ -49,7 +49,7 @@ public class MyItem extends Item implements ShieldBreakerItem {
 
 The interface provides a default implementation of `getColoredName()`, which generates the item's translated name and applies the color returned by `getColor()`.
 
-### Methods
+**Methods**
 
 **`getColor(ItemStack stack)`**
 
@@ -61,7 +61,7 @@ Returns a `Text` instance containing the item's translated name with the custom 
 
 This method has a default implementation and does not need to be overridden unless custom name formatting is required.
 
-### Example
+**Example**
 
 ```java
 public class ColoredItem extends Item implements ColoredStackItem {
@@ -84,13 +84,13 @@ public class ColoredItem extends Item implements ColoredStackItem {
 
 The returned pose uses Minecraft's `BipedEntityModel.ArmPose` enum.
 
-### Methods
+**Methods**
 
 **`getArmPose(ItemStack stack, PlayerEntity player)`**
 
 Returns the arm pose that should be used while holding the item.
 
-### Example
+**Example**
 
 ```java
 public class CustomPoseItem extends Item implements CustomHeldPoseItem {
@@ -117,13 +117,13 @@ public class CustomPoseItem extends Item implements CustomHeldPoseItem {
 
 This can be used to customize how kills are attributed to an item.
 
-### Methods
+**Methods**
 
 **`getKillSource(PlayerEntity player, ItemStack stack)`**
 
 Returns the `DamageSource` associated with the item.
 
-### Example
+**Example**
 
 ```java
 public class CustomSourceItem extends Item implements CustomKillSourceItem {
@@ -148,7 +148,7 @@ Each skin is represented by an `Identifier`, allowing developers to associate di
 
 The currently selected skin is stored in the item's NBT data under the `"skin"` key.
 
-### Methods
+**Methods**
 
 **`getSkins()`**
 
@@ -170,7 +170,7 @@ Sets the current skin index in the provided NBT compound.
 
 This method also has a default implementation.
 
-### Example
+**Example**
 
 ```java
 public class SkinsItem extends Item implements ItemWithSkins {
@@ -215,7 +215,7 @@ In this example, the item has three available skins. Calling `cycleSkin()` advan
 
 `OnCritItem` allows an item to execute custom code when its holder performs a critical hit.
 
-### Methods
+**Methods**
 
 **`onCrit(ItemStack stack, LivingEntity attacker, LivingEntity target)`**
 
@@ -227,7 +227,7 @@ Called when the implementing item scores a critical hit.
 | `attacker` | The entity performing the attack. |
 | `target` | The entity receiving the attack. |
 
-### Example
+**Example**
 
 ```java
 public class CustomCritItem extends Item implements OnCritItem {
@@ -252,7 +252,7 @@ public class CustomCritItem extends Item implements OnCritItem {
 
 The interface also provides customizable volume and pitch values.
 
-### Methods
+**Methods**
 
 **`getHitSound(World world, ItemStack stack, LivingEntity attacker, LivingEntity target)`**
 
@@ -270,7 +270,7 @@ Returns the volume multiplier of the hit sound.
 
 Defaults to `1.0f`.
 
-### Example
+**Example**
 
 ```java
 public class CustomSoundItem extends Item implements OnHitSoundItem {
@@ -308,7 +308,7 @@ public class CustomSoundItem extends Item implements OnHitSoundItem {
 
 Unlike `OnCritItem`, this interface returns a boolean value, allowing the callback to influence the target's death handling.
 
-### Methods
+**Methods**
 
 **`onKill(ItemStack stack, LivingEntity attacker, LivingEntity target)`**
 
@@ -322,7 +322,7 @@ Called when the implementing item kills an entity.
 
 The returned boolean determines whether the target's death should proceed or whether it should remain alive. Consult the implementation's event handler for the exact meaning of `true` and `false`.
 
-### Example
+**Example**
 
 ```java
 public class CustomKillItem extends Item implements OnKillItem {
@@ -349,7 +349,7 @@ public class CustomKillItem extends Item implements OnKillItem {
 
 This can be used to implement custom death-related effects or behavior.
 
-### Methods
+**Methods**
 
 **`onDeath(ItemStack stack, LivingEntity dead)`**
 
@@ -362,7 +362,7 @@ Called when the player holding the implementing item dies.
 
 The returned boolean determines whether the holder's death should proceed or whether they should remain alive. Consult the implementation's event handler for the exact meaning of `true` and `false`.
 
-### Example
+**Example**
 
 ```java
 public class DeathEffectItem extends Item implements OnUserDeathItem {
@@ -389,15 +389,13 @@ public class DeathEffectItem extends Item implements OnUserDeathItem {
 
 The returned duration is measured in ticks.
 
-### Methods
+**Methods**
 
 **`getShieldCooldown()`**
 
-Returns the duration of the shield disable effect, in ticks.
+Returns the duration of the shield disable effect in ticks.
 
-For reference, 20 ticks equal one second.
-
-### Example
+**Example**
 
 ```java
 public class ShieldBreakItem extends Item implements ShieldBreakerItem {
@@ -420,13 +418,13 @@ In this example, the item disables shields for 40 ticks (2 seconds).
 
 `UseWhileSprintingItem` allows an item to define whether its holder can use it while sprinting.
 
-### Methods
+**Methods**
 
 **`canSprint(PlayerEntity user)`**
 
 Returns whether the player should be allowed to use the item while sprinting.
 
-### Example
+**Example**
 
 ```java
 public class SprintItem extends Item implements UseWhileSprintingItem {
@@ -457,7 +455,7 @@ All model utilities are located in:
 
 ## VaryingModelItem
 
-### Methods
+**Methods**
 
 **`getModels()`**
 
@@ -481,7 +479,7 @@ Returning `null` causes the item's normal model to be used instead.
 
 **Note:** `holder` is `null` when the item is rendered in the GUI. Always account for this when accessing holder-specific information.
 
-### Example
+**Example**
 
 ```java
 public class ManyModelsItem extends Item implements VaryingModelItem {
@@ -527,7 +525,7 @@ These methods return a model identifier when their respective conditions are met
 
 All methods are static and can be called directly.
 
-### handheld()
+**Handheld**
 
 **`handheld(ModelTransformationMode mode, Identifier guiModel)`**
 
@@ -537,7 +535,7 @@ Otherwise, returns `null`.
 
 Useful for providing a separate model for inventory displays and dropped item representations.
 
-### whileUsing()
+**While Using**
 
 **`whileUsing(LivingEntity holder, ItemStack stack, Identifier usingModel)`**
 
@@ -547,7 +545,7 @@ Otherwise, returns `null`.
 
 The holder may be `null`, in which case the default model is used.
 
-### whileSneaking()
+**While Sneaking**
 
 **`whileSneaking(LivingEntity holder, Identifier sneakModel)`**
 
@@ -557,7 +555,7 @@ Otherwise, returns `null`.
 
 The holder may be `null`, in which case the default model is used.
 
-### Example
+**Example**
 
 ```java
 @Override
@@ -590,13 +588,9 @@ In this example:
 
 `ModelUtils` provides utility methods for checking the current transformation mode.
 
-### isGui()
-
 **`isGui(ModelTransformationMode mode)`**
 
 Returns `true` when the transformation mode is either `GUI` or `GROUND`.
-
-### isFixed()
 
 **`isFixed(ModelTransformationMode mode)`**
 
@@ -616,7 +610,7 @@ For example, an item could have:
 - A separate model while using the item.
 - Different models for each additional skin.
 
-### Example
+**Example**
 
 ```java
 public class SkinnedItem extends Item implements ItemWithSkins, VaryingModelItem {
