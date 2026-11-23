@@ -2,7 +2,7 @@
 Shaders are programs that run on the GPU, therefore being super fast for rendering and math as a whole.
 In OpenGL, shaders are written in a different language called GLSL, it's really similar to java but we suggest you learn it before proceeding here.
 
-## Defining a Shader
+# Defining a Shader
 To register your shader, use `org.carpentry.citrine.api.client.shader.CitrineShaderRegistry`
 ```
 public static final CitrineShaderHandle MAGIC_SHADER = CitrineShaderRegistry.register(MainModClass.id("magic"));
