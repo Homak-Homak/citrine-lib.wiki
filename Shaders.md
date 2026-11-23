@@ -43,7 +43,7 @@ void main() {
 }
 ```
 
-# Uniforms
+## Uniforms
 Uniforms are a way to transfer data from the CPU to the GPU.
 Citrine already supplies a handful of them, but you can add your own if needed:
 ```
@@ -67,7 +67,7 @@ Don't forget to add them to your shader .json
 }
 ```
 
-## Rendering the Shader effect
+# Rendering the Shader effect
 To actually render the shader, use `org.carpentry.citrine.api.client.shader.CitrineShaderQuad`
 
 ```
