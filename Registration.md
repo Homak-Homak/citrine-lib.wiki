@@ -15,6 +15,7 @@ Registrants don't require an initialization method, so any settings given to a r
 **Class registry example:**
 ```java
 import org.carpentry.citrine.api.registration.ItemRegistrant;
+
 public class TestItemRegistry {
     static ItemRegistrant ITEMS = new ItemRegistrant(TestMod.MOD_ID);
     // Creates a basic item with the given settings.
@@ -27,6 +28,7 @@ public class TestItemRegistry {
 **Interface registry example:**
 ```java
 import org.carpentry.citrine.api.registration.ItemRegistrant;
+
 public interface TestItemRegistry {
     ItemRegistant ITEMS = new ItemRegistrant(TestMod.MOD_ID);
 
