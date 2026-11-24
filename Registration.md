@@ -31,6 +31,8 @@ public interface TestItemRegistry {
     ItemRegistant ITEMS = new ItemRegistrant(TestMod.MOD_ID);
 
     Item TEST = ITEMS.register("test", Item::new, new Item.Settings().maxCount(1));
+    
+    static void init(){}
 }
 ```
 
