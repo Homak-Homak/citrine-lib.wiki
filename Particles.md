@@ -248,6 +248,28 @@ Default: `false`
 .fullBright()
 ```
 
+**Additive Rendering**
+
+**`additive()`**
+
+Renders a particle with additive blending. Disabled by default. Pairs well with `.fullBright()`
+
+```java
+.additive()
+```
+
+**View Distance**
+
+**`viewDistance(double blocks)`**
+
+Defines how far a particle can be seen upon being spawned. Useful for large particle effects that should be seen from more than 32 blocks from the player.
+
+Max: `512`
+
+```java
+.viewDistance(120)
+```
+
 **Collision**
 
 **`noCollision()`**
