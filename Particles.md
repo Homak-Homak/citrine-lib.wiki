@@ -415,7 +415,9 @@ It is primarily used internally by Citrine's particle system, but can also be in
 | `spin`       | `float`   | Rotation applied per tick.                |
 | `gravity`    | `float`   | Gravity strength.                         |
 | `drag`       | `float`   | Velocity multiplier.                      |
+| `viewDistance` | `double` | How far particles are visible from when spawned |
 | `fullBright` | `boolean` | Whether full-bright rendering is enabled. |
+| `additive`   | `boolean` | Whether particles should be rendered with additive blending |
 | `collision`  | `boolean` | Whether world collision is enabled.       |
 
 **DEFAULT**
@@ -433,9 +435,11 @@ It is primarily used internally by Citrine's particle system, but can also be in
 | End alpha   | `1.0f`     |
 | Rotation    | `0.0f`     |
 | Spin        | `0.0f`     |
+| View Distance | `32`     |
 | Gravity     | `0.0f`     |
 | Drag        | `0.98f`    |
-| Full bright | `false`    |
+| Fullbright  | `false`    |
+| Additive    | `false`    |
 | Collision   | `true`     |
 
 **Serialization**
