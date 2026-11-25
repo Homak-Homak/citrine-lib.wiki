@@ -4,7 +4,7 @@ In OpenGL, shaders are written in a different language called GLSL, it's really 
 
 # Defining a Shader
 To register your shader, use `org.carpentry.citrine.api.client.shader.CitrineShaderRegistry`
-```
+```java
 public static final CitrineShaderHandle MAGIC_SHADER = CitrineShaderRegistry.register(MainModClass.id("magic"));
 // or use register(Identifier id, VertexFormat format)
 public static final CitrineShaderHandle MAGIC_SHADER = CitrineShaderRegistry.register(MainModClass.id("magic"), VertexFormats.POSITION_COLOR_TEXTURE);
@@ -12,7 +12,7 @@ public static final CitrineShaderHandle MAGIC_SHADER = CitrineShaderRegistry.reg
 
 Now create the shader files
 `assets/modid/shaders/core/magic.json`
-```
+```json
 {
   "vertex": "citrine:plane", // this almost always remains unchanged
   "fragment": "citrine:magic",
@@ -28,7 +28,7 @@ Now create the shader files
 ```
 
 `assets/modid/shaders/core/magic.fsh`
-```
+```glsl
 #version 150
 
 uniform vec2 Size;
@@ -46,12 +46,12 @@ void main() {
 ## Uniforms
 Uniforms are a way to transfer data from the CPU to the GPU.
 Citrine already supplies a handful of them, but you can add your own if needed:
-```
+```java
 new CitrineShaderQuad(Supplier<ShaderProgram> program, List<CitrineShaderUniform> uniformsToAdd)
 //or CitrineShaderQuad.uniforms(Consumer<ShaderProgram> uniforms)
 ```
 Don't forget to add them to your shader .json
-```
+```json
 {
   "vertex": "citrine:plane", // this almost always remains unchanged
   "fragment": "citrine:magic",
@@ -70,7 +70,7 @@ Don't forget to add them to your shader .json
 # Rendering the Shader effect
 To actually render the shader, use `org.carpentry.citrine.api.client.shader.CitrineShaderQuad`
 
-```
+```java
 org.carpentry.citrine.api.client.shader.CitrineShaderQuad shader = new CitrineShaderQuad(CitrineShaders.MAGIC_SHADER);
         HudRenderCallback.EVENT.register((drawContext, tickDelta) -> {
             shader.draw(drawContext, drawContext.getScaledWindowWidth() / 2f - 100, drawContext.getScaledWindowHeight() / 2f - 100, 200, 200);
