@@ -80,4 +80,4 @@ org.carpentry.citrine.api.client.shader.CitrineShaderQuad shader = new CitrineSh
 ```
 
 This renders a colored square at the center of the screen
-<img width="1280" height="504" alt="2026-11-23_10 55 52" src="https://github.com/user-attachments/assets/dc486ffe-037a-46d6-88ae-58ef56939045" />
+<img width="1280" height="480" alt="2026-11-23_10 55 52" src="https://github.com/user-attachments/assets/dc486ffe-037a-46d6-88ae-58ef56939045" />
