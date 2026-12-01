@@ -1,6 +1,6 @@
 # Overview
 
-Citrine provides *Simple Registries*, which essentially serve as a way to quickly and cleanly register objects.
+As of version `1.0.3-r2`, Citrine provides *Simple Registries*, which essentially serve as a way to quickly and cleanly register objects.
 
 All registries are provided under:
 
