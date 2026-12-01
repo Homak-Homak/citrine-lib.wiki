@@ -17,6 +17,7 @@ public class TestModItems {
     static SimpleItemRegistry ITEMS = new SimpleItemRegistry(TestMod.MOD_ID);
 
     public static final Item TEST = ITEMS.register("test_item", new TestItem(new Item.Settings()));
+}
 ```
 This creates and registers an item with the settings given.
 
