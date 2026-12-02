@@ -6,14 +6,28 @@ All registries are provided under:
 
 `package org.carpentry.citrine.api.registration`
 
+**Currently provided registries:**
+
+| Registry | Purpose |
+| -------- | ------- |
+| `SimpleItemRegistry` | Items |
+| `SimpleBlockRegistry` | Blocks |
+| `SimpleGroupRegistry` | ItemGroups |
+| `SimpleBlockEntityRegistry` | Block Entity Types |
+| `SimpleEnchantmentRegistry` | Enchantments |
+| `SimpleEntityTypeRegistry` | Entity Types |
+| `SimpleFluidRegistry` | Fluids |
+| `SimpleSoundRegistry` | Sound Events |
+| `SimpleStatusEffectRegistry` | Status Effects |
+
 ## Simple Registration
 
-To use Citrine's simple registration, simply implement the registry required in your registration class.
+To use Citrine's simple registration, simply instantiate the registry required in your registration class.
 
 **Example:**
 
 ```java
-public class TestModItems {
+public class TestItems {
     static SimpleItemRegistry ITEMS = new SimpleItemRegistry(TestMod.MOD_ID);
 
     public static final Item TEST = ITEMS.register("test_item", new TestItem(new Item.Settings()));
@@ -23,7 +37,7 @@ This creates and registers an item with the settings given.
 
 Additionally, Citrine provides a single *clumped* registry class, containing all simple registries available. `ClumpedSimpleRegistries`
 
-To use it, implement it in your mod's main initializer.
+To use it, instantiate it in your mod's main initializer.
 
 ```java
 public class TestMod implements ModInitializer {
@@ -46,7 +60,7 @@ Then, in `TestItems`:
 public class TestItems {
 
     static SimpleItemRegistry ITEMS =
-            TestMod.REGISTRIES.ITEMS;
+            TestMod.REGISTRIES.ITEM;
 
     public static final Item TEST = ITEMS.register(
             "test",
